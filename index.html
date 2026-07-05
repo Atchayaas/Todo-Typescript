@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Todo List (TypeScript)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#12141c; --panel:#1b1e2a; --panel-raised:#232738; --border:#2e3348;
+    --text:#e8eaf0; --muted:#8b90a6; --teal:#4fd1c5; --teal-dim:#2c8f86;
+    --amber:#f5a623; --red:#f0576b; --mono:'JetBrains Mono', monospace; --sans:'Inter', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 0%, rgba(79,209,197,0.07), transparent 40%),
+      radial-gradient(circle at 85% 100%, rgba(245,166,35,0.06), transparent 40%),
+      var(--bg);
+    color:var(--text); font-family:var(--sans); min-height:100vh; padding:28px 16px 60px;
+  }
+  .wrap{max-width:560px;margin:0 auto;}
+  .kicker{font-family:var(--mono);font-size:12px;color:var(--teal);letter-spacing:0.14em;text-transform:uppercase;display:flex;align-items:center;gap:8px;margin:0 0 10px;}
+  .kicker::before{content:"//";color:var(--amber);}
+  h1{font-family:var(--mono);font-size:clamp(24px,4vw,32px);margin:0 0 8px;font-weight:700;letter-spacing:-0.02em;}
+  h1 span{color:var(--teal);}
+  header p{color:var(--muted);margin:0 0 20px;font-size:15px;line-height:1.6;}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:22px;}
+  button{font-family:var(--sans);font-weight:600;font-size:14px;border:none;border-radius:7px;padding:10px 18px;cursor:pointer;transition:transform .1s ease, opacity .15s ease;}
+  button:active{transform:scale(0.97);}
+  .btn-primary{background:var(--teal);color:#0b1512;}
+  .btn-primary:hover{background:#63d9ce;}
+  .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text);}
+  .btn-ghost:hover{border-color:var(--teal);}
+  input[type=text]{
+    background:var(--panel-raised);border:1px solid var(--border);color:var(--text);
+    padding:10px 12px;border-radius:7px;font-size:14px;font-family:var(--sans);outline:none;
+    transition:border-color .15s ease;
+  }
+  input:focus{border-color:var(--teal);}
+  .todo-input-row{display:flex;gap:8px;margin-bottom:16px;}
+  .todo-input-row input{flex:1;}
+  .todo-filters{display:flex;gap:6px;margin-bottom:14px;}
+  .filter-btn{background:var(--panel-raised);border:1px solid var(--border);color:var(--muted);font-family:var(--mono);font-size:12px;padding:6px 12px;border-radius:20px;}
+  .filter-btn.active{color:var(--teal);border-color:var(--teal-dim);}
+  ul.todo-list{list-style:none;margin:0;padding:0;}
+  .todo-item{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--border);}
+  .todo-item:last-child{border-bottom:none;}
+  .todo-check{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--teal);}
+  .todo-check.checked{background:var(--teal-dim);border-color:var(--teal-dim);}
+  .todo-text{flex:1;font-size:14px;}
+  .todo-text.done{color:var(--muted);text-decoration:line-through;}
+  .todo-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:2px 6px;}
+  .todo-del:hover{color:var(--red);}
+  .todo-meta{display:flex;justify-content:space-between;color:var(--muted);font-family:var(--mono);font-size:12px;margin-top:14px;}
+  .empty-state{color:var(--muted);font-size:13px;font-family:var(--mono);padding:20px 4px;text-align:center;}
+  .note{font-family:var(--mono);font-size:12.5px;line-height:1.7;background:var(--panel-raised);border-left:3px solid var(--amber);padding:12px 14px;border-radius:6px;color:#c9cee0;margin-top:20px;white-space:pre-wrap;}
+  .note .tag{color:var(--amber);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">project 3 — typescript</div>
+    <h1>Todo List <span>in TypeScript</span></h1>
+    <p>Same app, now with an explicit <code>Todo</code> interface, a <code>Filter</code> union type, and typed DOM access — compiled down to plain JavaScript before it ever reaches the browser.</p>
+  </header>
+
+  <div class="card">
+    <div class="todo-input-row">
+      <input type="text" id="todoInput" placeholder="What needs doing?">
+      <button class="btn-primary" id="addTodoBtn">Add</button>
+    </div>
+
+    <div class="todo-filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="active">Active</button>
+      <button class="filter-btn" data-filter="done">Done</button>
+    </div>
+
+    <ul class="todo-list" id="todoList"></ul>
+    <div class="todo-meta">
+      <span id="todoCount">0 items</span>
+      <button class="btn-ghost" id="clearDoneBtn" style="padding:4px 10px;font-size:12px;">Clear completed</button>
+    </div>
+
+    <div class="note"><span class="tag">// concept notes</span>
+This file loads dist/todo.js — the compiled output of src/todo.ts.
+Browsers cannot run .ts files directly, so TypeScript is always compiled
+("transpiled") to plain JavaScript first. Run `npm run build` after editing
+src/todo.ts to regenerate dist/todo.js.</div>
+  </div>
+</div>
+
+<script src="dist/todo.js"></script>
+</body>
+</html>

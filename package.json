@@ -1,0 +1,12 @@
+{
+  "name": "todo-ts",
+  "version": "1.0.0",
+  "description": "Todo list app written in TypeScript, compiled to plain browser JS.",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4"
+  }
+}
